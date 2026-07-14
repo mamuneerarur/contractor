@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Accounts Dashboard</title>
+  <style>
+    /* CSS ഉൾപ്പെടുത്തിയിരിക്കുന്നു */
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f3f4f6; margin: 0; padding: 10px; color: #333; }
+    .header { background: linear-gradient(135deg, #1f497d, #111827); color: white; padding: 18px 10px; border-radius: 8px; text-align: center; margin-bottom: 15px; }
+    .header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+    
+    /* Login Screen Styles */
+    #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1f497d; display: flex; justify-content: center; align-items: center; z-index: 10000; }
+    .login-box { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 90%; max-width: 400px; text-align: center; }
+    .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+    .login-box button { width: 100%; background: #16a34a; color: white; border: none; padding: 12px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    
+    #mainApp { display: none; } /* ലോഗിൻ കഴിയുന്നതുവരെ മറച്ചു വെക്കുന്നു */
+
+    .grid-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+    @media(min-width: 600px) { .grid-cards { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
+    .card { padding: 12px 4px; border-radius: 8px; color: white; text-align: center; cursor: pointer; transition: transform 0.2s; }
+    .card:hover { transform: scale(1.03); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+    .blue { background: linear-gradient(135deg, #1f497d, #3b82f6); }
+    .orange { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .red { background: linear-gradient(135deg, #dc2626, #f87171); }
+    .green { background: linear-gradient(135deg, #16a34a, #4ade80); }
+    .card.purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .card.teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .card h3 { margin: 0 0 4px 0; font-size: 10px; text-transform: uppercase; }
+    .card p { margin: 0; font-size: 15px; font-weight: bold; }
+    
+    .toggle-area { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+    @media(min-width: 600px) { .toggle-area { grid-template-columns: repeat(4, 1fr); gap: 10px; } }
+    .btn-toggle-action { background: linear-gradient(135deg, #edf2f7, #cbd5e1); color: #1f497d; border: 1px solid #94a3b8; width: 100%; padding: 12px; font-size: 13px; font-weight: bold; border-radius: 6px; cursor: pointer; text-align: center; box-sizing: border-box; }
+    .work-area { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+    .form-box { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); width: 100%; box-sizing: border-box; }
+    .form-box h3 { margin: 0 0 12px 0; color: #1f497d; border-bottom: 2px solid #e5e7eb; padding-bottom: 6px; font-size: 15px; font-weight: 700; }
+    .hide-box { display: none; }
+    .form-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media(min-width: 450px) { .form-row { grid-template-columns: 1fr 1fr; gap: 10px; } }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 12px; color: #4b5563; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 15px; background-color: #f9fafb; }
+    .btn-submit { background-color: #1f497d; color: white; border: none; width: 100%; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .table-section { background: white; padding: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); margin-bottom: 15px; }
+    .table-section h3 { color: #1f497d; margin-top: 0; font-size: 15px; font-weight: 700; }
+    .table-responsive { width: 100%; overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+    th, td { padding: 12px 10px; text-align: left; font-size: 13px; border-bottom: 1px solid #e5e7eb; }
+    th { background-color: #1f497d; color: white; }
+    tr:nth-child(even) { background-color: #f9fafb; }
+    .text-right { text-align: right; } .text-center { text-align: center; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-pending { background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-received { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .click-detail-box { display: none; background-color: #fff; border: 2px solid #1f497d; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    .status-popup-content { background: #fff; padding: 20px; border-radius: 8px; width: 90%; max-width: 450px; border: 2px solid #1f497d; }
+    .btn-edit-action { background-color: #f59e0b; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 4px; font-size: 12px; }
+    .btn-delete-action { background-color: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2 style="color:#1f497d; margin-top:0;">🔒 ലോഗിൻ ചെയ്യുക</h2>
+      <input type="text" id="loginUser" placeholder="Username (admin)">
+      <input type="password" id="loginPass" placeholder="Password (12345)">
+      <button onclick="performLogin()">Login to Dashboard</button>
+      <p id="loginError" style="color:red; font-size:14px; margin-top:10px; display:none;"></p>
+    </div>
+  </div>
+
+  <div id="mainApp">
+    <div id="loading" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9); justify-content:center; align-items:center; z-index:9999; font-weight:bold; color:#1f497d; font-size:16px;">🔄 ഡാറ്റ ലോഡ് ചെയ്യുന്നു...</div>
+
+    <div class="header"><h2>🏗️ ABDUL GAFOOR MOOTHALATHIL</h2></div>
+    
+    <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
+      <div class="card blue" onclick="showClickDetail('projects')"><h3>Total Projects 🖱️</h3><p id="dashProj">0</p></div>
+      <div class="card orange" onclick="showClickDetail('tender')"><h3>Total Tender Amt 🖱️</h3><p id="dashTender">₹0.00</p></div>
+      <div class="card red" onclick="showClickDetail('expenses')"><h3>Total Expenses 🖱️</h3><p id="dashExp">₹0.00</p></div>
+      <div class="card green" onclick="showClickDetail('received')"><h3>Received Amt 🖱️</h3><p id="dashPend">₹0.00</p></div>
+      <div class="card purple" onclick="showClickDetail('emd')"><h3>Total EMD Amt 🖱️</h3><p id="dashEmd">₹0.00</p></div>
+      <div class="card teal" onclick="showClickDetail('sd')"><h3>Total Security Deposit 🖱️</h3><p id="dashSd">₹0.00</p></div>
+    </div>
+
+    <div id="depositUpdatePopup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+      <div class="status-popup-content">
+        <h3 style="margin-top:0; color:#1f497d; border-bottom:1px solid #ccc; padding-bottom:8px;">💰 ഡെപ്പോസിറ്റ് റിട്ടേൺ അപ്ഡേറ്റ്</h3>
+        <p style="font-weight:bold; margin-bottom:15px;">Project ID: <span id="popProjectId" style="color:#2563eb;">-</span></p>
+        <form onsubmit="event.preventDefault(); submitDepositStatusUpdate();">
+          <div class="form-group"><label>ഡെപ്പോസിറ്റ് ഇനം:</label>
+            <select id="popDepositType" required><option value="EMD">EMD</option><option value="SD">SD</option></select>
+          </div>
+          <div class="form-group"><label>സ്റ്റാറ്റസ്:</label>
+            <select id="popDepositStatus" required><option value="RECEIVED">✅ RECEIVED</option><option value="PENDING">⏳ PENDING</option></select>
+          </div>
+          <div class="form-group"><label>തീയതി:</label><input type="date" id="popDepositDate"></div>
+          <div class="form-group"><label>Remarks:</label><input type="text" id="popDepositRemarks"></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" onclick="document.getElementById('depositUpdatePopup').style.display='none'" style="background:#ef4444; color:white; border:none; padding:8px 15px; border-radius:4px;">Cancel</button>
+            <button type="submit" style="background:#16a34a; color:white; border:none; padding:8px 15px; border-radius:4px;">Update Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="detailPopupBox" class="click-detail-box">
+      <h4 id="detailPopupTitle" style="margin:0 0 15px 0; color:#1f497d; display:flex; justify-content:space-between; align-items:center;">
+        <span id="popupHeadingTitle">📋 വിശദവിവരങ്ങൾ</span>
+        <button onclick="document.getElementById('detailPopupBox').style.display='none'" style="color:red; background:none; border:none; font-weight:bold;">[Close X]</button>
+      </h4>
+      <div id="popupActionArea" style="margin-bottom: 15px; display:flex; gap:10px; flex-wrap:wrap;">
+        <div id="projectFilterDiv" style="display:none;"><label style="font-weight:bold;">Project: </label><select id="popupProjectSelect" onchange="filterPopupData()" style="padding:6px;"></select></div>
+        <div id="personFilterDiv" style="display:none;"><label style="font-weight:bold;">Company: </label><select id="popupPersonSelect" onchange="filterPopupData()" style="padding:6px;"></select></div>
+        <button onclick="exportPopupToPrint()" style="background:#1f497d; color:white; border:none; padding:8px 15px; border-radius:4px;">🖨️ Print PDF</button>
+      </div>
+      <div class="table-responsive" id="printArea">
+        <table id="detailPopupTable">
+          <thead><tr id="detailPopupTableHead"></tr></thead>
+          <tbody id="detailPopupTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="toggle-area">
+      <button class="btn-toggle-action" onclick="toggleBox('transFormBox')" style="background: linear-gradient(135deg, #eff6ff, #dbeafe);">💸 വരവ് / ചിലവ് ഫോം</button>
+      <button class="btn-toggle-action" onclick="toggleBox('projectFormBox')">⚙️ ➕ പുതിയ പ്രൊജക്റ്റ്</button>
+      <button class="btn-toggle-action" onclick="toggleBox('billFormBox')" style="background: linear-gradient(135deg, #e6fffa, #b2f5ea);">🧾 ബിൽ ജനറേറ്റർ</button>
+      <button class="btn-toggle-action" onclick="toggleBox('reprintSection')" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">🔁 ബില്ലുകൾ റീ-കോൾ</button>
+    </div>
+    <div style="margin-bottom: 15px;"><button class="btn-toggle-action" onclick="toggleBox('masterReportSection')" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color:#16a34a; color:#16a34a; padding:14px;">📌 മാസ്റ്റർ റിപ്പോർട്ട് കാണുക / ഹൈഡ് ചെയ്യുക</button></div>
+
+    <div class="work-area">
+      <div class="form-box hide-box" id="transFormBox">
+        <h3 id="transFormTitle">💸 ചെലവ് / വരവ് രജിസ്റ്റർ ചെയ്യുക</h3>
+        <form id="transForm" onsubmit="event.preventDefault(); submitTransaction();">
+          <input type="hidden" id="tRowIndex" value="">
+          <div class="form-group"><label>പ്രൊജക്റ്റ്:</label><select id="tId" required></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>തീയതി:</label><input type="date" id="tDate" required></div>
+            <div class="form-group"><label>ഇനം (Category):</label>
+              <select id="tCategory" onchange="toggleInputs(this.value)" required>
+                <option value="തൊഴിലാളികളുടെ കൂലി">തൊഴിലാളികളുടെ കൂലി</option>
+                <option value="സബ് കോൺട്രാക്ട്">സബ് കോൺട്രാക്ട്</option><option value="വാടക">വാടക</option>
+                <option value="മെറ്റീരിയൽ വാങ്ങിയത്">മെറ്റീരിയൽ വാങ്ങിയത്</option>
+                <option value="പാർട്ട് ബില്ല് തുക">പാർട്ട് ബില്ല് തുക</option><option value="ഫൈനൽ ബില്ല് തുക">ഫൈനൽ ബില്ല് തുക</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label id="lblSubDetails">പണിക്കാരുടെ തരം:</label><input type="text" id="tSubDetails"></div>
+            <div class="form-group" id="companyFieldBox"><label>കമ്പനി / വ്യക്തി:</label><input type="text" id="tCompanyDetails"></div>
+            <div class="form-group" id="countFieldBox"><label id="lblCount">എണ്ണം:</label><input type="number" id="tCount" value="1"></div>
+          </div>
+          <div class="form-group"><label>തുക (₹):</label><input type="number" id="tAmount" required></div>
+          <div class="form-group"><label>Remarks:</label><textarea id="tRemarks" rows="2"></textarea></div>
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btnTransSubmit" class="btn-submit" style="flex: 2;">Submit Entry</button>
+            <button type="button" id="btnCancelEdit" class="btn-submit" onclick="cancelEditMode()" style="background-color: #6b7280; display: none; flex: 1;">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-box hide-box" id="projectFormBox">
+        <h3>➕ പുതിയ പ്രൊജക്റ്റ്</h3>
+        <form id="projectForm" onsubmit="event.preventDefault(); submitProject();">
+          <div class="form-row">
+            <div class="form-group"><label>Project ID:</label><input type="text" id="pId" required></div>
+            <div class="form-group"><label>Agreement No:</label><input type="text" id="pAgrNo" required></div>
+          </div>
+          <div class="form-group"><label>പേര്:</label><input type="text" id="pName" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Tender (₹):</label><input type="number" id="pTender" required></div>
+            <div class="form-group"><label>EMD (₹):</label><input type="number" id="pEmdAmt" value="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>SD (₹):</label><input type="number" id="pSecDep" value="0"></div>
+            <div class="form-group"><label>Date:</label><input type="date" id="pCompDate" required></div>
+          </div>
+          <div class="form-row"><div class="form-group"><label>Initial Received (₹):</label><input type="number" id="pReceived" value="0"></div></div>
+          <button type="submit" class="btn-submit">Save Project</button>
+        </form>
+      </div>
+
+      <div class="form-box hide-box" id="billFormBox">
+        <h3>🧾 ബിൽ സബ്മിഷൻ</h3>
+        <form id="billForm" onsubmit="event.preventDefault(); generateDepartmentBill();">
+          <div class="form-row">
+            <div class="form-group"><label>Project:</label><select id="bId" required></select></div>
+            <div class="form-group"><label>Type:</label><select id="bType"><option value="First and Part Bill">First and Part Bill</option><option value="Final Bill">Final Bill</option></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Buyer Name:</label><input type="text" id="bBuyerName" required></div>
+            <div class="form-group"><label>GSTIN:</label><input type="text" id="bBuyerGstin"></div>
+          </div>
+          <div class="form-group"><label>Address:</label><textarea id="bBuyerAddress" rows="2" required></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label>HSN:</label><input type="text" id="bHsnCode" value="9954" required></div>
+            <div class="form-group"><label>Taxable Value (₹):</label><input type="number" id="bBaseAmount" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date:</label><input type="date" id="bBillDate" required></div>
+            <div class="form-group"><label>CGST (%):</label><input type="number" id="bCgstRate" value="9" required></div>
+          </div>
+          <div class="form-group"><label>SGST (%):</label><input type="number" id="bSgstRate" value="9" required></div>
+          <button type="submit" class="btn-submit" style="background-color: #16a34a;">Generate Invoice</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-section hide-box" id="reprintSection">
+      <h3>🔁 റീ-കോൾ ബില്ലുകൾ</h3>
+      <table style="min-width: 750px;">
+        <thead><tr><th>Invoice No</th><th>Date</th><th>Project ID</th><th>Buyer Name</th><th>Bill Amount</th><th>Actions</th></tr></thead>
+        <tbody id="reprintTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-section hide-box" id="masterReportSection">
+      <h3>📌 മാസ്റ്റർ റിപ്പോർട്ട്</h3>
+      <div class="table-responsive">
+        <table id="masterTable">
+          <thead><tr><th>Project ID</th><th>Name</th><th>Agr No</th><th class="text-right">Tender</th><th class="text-right">Expense</th><th class="text-right">Received</th><th class="text-right">Pending</th><th class="text-right">EMD</th><th>EMD Status</th><th class="text-right">SD</th><th>SD Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // വളരെ പ്രധാനപ്പെട്ടത്: താങ്കൾക്ക് മുകളിൽ നിന്ന് ലഭിച്ച Web App URL ഇവിടെ പേസ്റ്റ് ചെയ്യുക
+    const API_URL = "https://script.google.com/macros/s/AKfycbyRUi0a5k-0kF_euno95-jFLasn8-OjiILqoQEtovOz2vBwWXMBl68UA7IWuqcRgBys/exec"; 
+
+    var globalMaster = [], globalTrans = [], generatedBillsLog = [], currentPopupType = "";
+    var f = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+    
+    document.getElementById('tDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('bBillDate').value = new Date().toISOString().split('T')[0];
+
+    // API Call ഫങ്ക്ഷൻ (മുമ്പത്തെ google.script.run-ന് പകരമായി)
+    function callAPI(action, payload, successCallback) {
+      document.getElementById('loading').style.display = 'flex';
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: action, payload: payload }),
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // GAS CORS-ന് ഇത് ആവശ്യമാണ്
+      })
+      .then(res => res.json())
+      .then(response => {
+        document.getElementById('loading').style.display = 'none';
+        if(response.success) successCallback(response.data);
+        else alert("Error: " + response.error);
+      })
+      .catch(error => {
+        document.getElementById('loading').style.display = 'none';
+        alert("Connection Error. Please check your internet or URL.");
+      });
+    }
+
+    function performLogin() {
+      var user = document.getElementById('loginUser').value;
+      var pass = document.getElementById('loginPass').value;
+      
+      document.getElementById('loading').style.display = 'flex';
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', payload: { username: user, password: pass } }),
+      })
+      .then(res => res.json())
+      .then(res => {
+        document.getElementById('loading').style.display = 'none';
+        if(res.success) {
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('mainApp').style.display = 'block';
+          loadData(); // ലോഗിൻ ചെയ്ത ശേഷം ഡാറ്റ ലോഡ് ചെയ്യുന്നു
+        } else {
+          document.getElementById('loginError').innerText = res.message;
+          document.getElementById('loginError').style.display = 'block';
+        }
+      });
+    }
+
+    function loadData() { callAPI("getCombinedData", {}, renderDashboard); }
+
+    function toggleBox(id) {
+      ['transFormBox', 'projectFormBox', 'billFormBox', 'reprintSection', 'masterReportSection'].forEach(b => {
+        if(b !== id) document.getElementById(b).style.display = 'none';
+      });
+      var box = document.getElementById(id);
+      box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function toggleInputs(val) {
+      var lblSub = document.getElementById('lblSubDetails'), lblCount = document.getElementById('lblCount'), countBox = document.getElementById('countFieldBox');
+      if (val === "സബ് കോൺട്രാക്ട്") { countBox.style.display = 'none'; document.getElementById('tCount').value = '0'; lblSub.innerText = "വർക്കിന്റെ വിവരം:"; } 
+      else if (val == "മെറ്റീരിയൽ വാങ്ങിയത്") { countBox.style.display = 'block'; lblSub.innerText = "മെറ്റീരിയലിന്റെ തരം:"; lblCount.innerText = "അളവ് / ലോഡ്:"; } 
+      else if (val.indexOf("ബില്ല്") > -1) { countBox.style.display = 'none'; document.getElementById('tCount').value = '0'; lblSub.innerText = "ബിൽ വിവരണം:"; } 
+      else { countBox.style.display = 'block'; document.getElementById('tCount').value = '1'; lblSub.innerText = "പണിക്കാരുടെ തരം:"; lblCount.innerText = "തൊഴിലാളികളുടെ എണ്ണം:"; }
+    }
+
+    function renderDashboard(data) {
+      if (!data || !data.master) return;
+      globalMaster = data.master; globalTrans = data.transactions || [];
+      var savedBills = data.billsLog || [];
+      var totalTender = 0, totalExpense = 0, totalReceived = 0, totalEmd = 0, totalSd = 0;
+      var projectSummary = {};
+      var dropdownHtml = '<option value="">-- Select Project --</option>';
+
+      for (var i = 1; i < globalMaster.length; i++) {
+        var r = globalMaster[i];
+        if (!r || r.length < 2 || !r[0] || r[0] == "Project ID") continue;
+        var pId = r[0].toString().trim();
+        projectSummary[pId] = { name: r[1], agr: r[4]||'-', cDate: r[8]||'-', tender: parseFloat(r[7])||0, expense: 0, received: parseFloat(r[9])||0, emd: parseFloat(r[5])||0, emdStatus: r[13]||"PENDING", sec: parseFloat(r[6])||0, sdStatus: r[10]||"PENDING" };
+        dropdownHtml += '<option value="' + pId + '">' + pId + ' - ' + r[1] + '</option>';
+      }
+      document.getElementById('tId').innerHTML = dropdownHtml; document.getElementById('bId').innerHTML = dropdownHtml;
+
+      for (var j = 1; j < globalTrans.length; j++) {
+        var t = globalTrans[j];
+        if(!t || t.length < 6) continue;
+        var tId = t[1], cat = t[2], amt = parseFloat(t[5]) || 0;
+        if (tId && projectSummary[tId]) {
+          if (["തൊഴിലാളികളുടെ കൂലി", "സബ് കോൺട്രാക്ട്", "വാടക", "മെറ്റീരിയൽ വാങ്ങിയത്"].includes(cat)) { projectSummary[tId].expense += amt; totalExpense += amt; } 
+          else if (["പാർട്ട് ബില്ല് തുക", "ഫൈനൽ ബില്ല് തുക"].includes(cat)) { projectSummary[tId].received += amt; }
+        }
+      }
+
+      for(var key in projectSummary) { totalTender += projectSummary[key].tender; totalReceived += projectSummary[key].received; totalEmd += projectSummary[key].emd; totalSd += projectSummary[key].sec; }
+
+      document.getElementById('dashProj').innerText = Object.keys(projectSummary).length; document.getElementById('dashTender').innerText = f.format(totalTender); document.getElementById('dashExp').innerText = f.format(totalExpense);
+      document.getElementById('dashPend').innerText = f.format(totalReceived); document.getElementById('dashEmd').innerText = f.format(totalEmd); document.getElementById('dashSd').innerText = f.format(totalSd);
+
+      var tbody = '';
+      for (var k in projectSummary) {
+        var p = projectSummary[k], pending = p.tender - p.received;
+        tbody += `<tr onclick="openDepositPopup('${k}')" style="cursor:pointer;"><td><b>${k}</b></td><td>${p.name}</td><td>${p.agr}</td><td class="text-right">${f.format(p.tender)}</td><td class="text-right" style="color:red;">${f.format(p.expense)}</td><td class="text-right" style="color:green;">${f.format(p.received)}</td><td class="text-right" style="color:${pending>0?'#b45309':'#16a34a'};">${f.format(pending)}</td><td class="text-right">${f.format(p.emd)}</td><td>${p.emdStatus}</td><td class="text-right">${f.format(p.sec)}</td><td>${p.sdStatus}</td></tr>`;
+      }
+      document.getElementById('masterTable').getElementsByTagName('tbody')[0].innerHTML = tbody;
+
+      generatedBillsLog = savedBills.slice(1).map(b => ({ invNo: b[0], bDate: b[1], pId: b[2], pName: b[3], pAgr: b[4], buyerName: b[5], buyerAddr: b[6], buyerGstin: b[7], hsnCode: b[8], baseAmt: parseFloat(b[9])||0, cRate: parseFloat(b[10])||0, sRate: parseFloat(b[11])||0, bType: b[13]||"Final Bill" }));
+      updateReprintTable();
+    }
+
+    function submitProject() {
+      var pData = { pId: document.getElementById('pId').value, pAgrNo: document.getElementById('pAgrNo').value, pName: document.getElementById('pName').value, pEmdAmt: document.getElementById('pEmdAmt').value, pCompDate: document.getElementById('pCompDate').value, pTender: document.getElementById('pTender').value, pSecDep: document.getElementById('pSecDep').value, pReceived: document.getElementById('pReceived').value };
+      callAPI("addNewProject", pData, res => { alert(res); loadData(); document.getElementById('projectForm').reset(); toggleBox('projectFormBox'); });
+    }
+
+    function submitTransaction() {
+      var tData = { tRowIndex: document.getElementById('tRowIndex').value, tId: document.getElementById('tId').value, tDate: document.getElementById('tDate').value, tCategory: document.getElementById('tCategory').value, tSubDetails: document.getElementById('tSubDetails').value, tCompanyDetails: document.getElementById('tCompanyDetails').value, tCount: document.getElementById('tCount').value, tAmount: document.getElementById('tAmount').value, tRemarks: document.getElementById('tRemarks').value };
+      callAPI("addNewTransaction", tData, res => { alert(res); loadData(); cancelEditMode(); toggleBox('transFormBox'); });
+    }
+
+    function deleteTransactionRow(rowIndex) {
+      if(confirm("ഈ എൻട്രി സ്ഥിരമായി ഒഴിവാക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്നുണ്ടോ?")) {
+        callAPI("deleteTransactionFromSheet", { rowIndex: rowIndex }, res => { alert(res); loadData(); document.getElementById('detailPopupBox').style.display='none'; });
+      }
+    }
+    
+    function cancelEditMode() { document.getElementById('transForm').reset(); document.getElementById('tRowIndex').value = ""; document.getElementById('transFormTitle').innerText = "💸 പുതിയ ചെലവ് / വരവ് രജിസ്റ്റർ ചെയ്യുക"; document.getElementById('btnTransSubmit').innerText = "Submit Entry"; document.getElementById('btnCancelEdit').style.display = "none"; }
+    function openDepositPopup(pId) { document.getElementById('popProjectId').innerText = pId; document.getElementById('depositUpdatePopup').style.display = 'flex'; }
+    function submitDepositStatusUpdate() {
+      var pId = document.getElementById('popProjectId').innerText, type = document.getElementById('popDepositType').value, stat = document.getElementById('popDepositStatus').value, dte = document.getElementById('popDepositDate').value, rem = document.getElementById('popDepositRemarks').value;
+      callAPI("updateSDStatus", { pId: pId, depType: type, status: stat, date: dte, remarks: rem }, res => { document.getElementById('depositUpdatePopup').style.display = 'none'; alert(res); loadData(); });
+    }
+
+    // Invoice HTML Template embedded directly (No need to call backend to get HTML)
+    function openInvoiceInNewWindow(b) {
+      var cgstAmt = (b.baseAmt * b.cRate) / 100, sgstAmt = (b.baseAmt * b.sRate) / 100, totalGross = b.baseAmt + cgstAmt + sgstAmt, totalTax = cgstAmt + sgstAmt;
+      var html = `<html><head><title>Tax Invoice</title><style>body{font-family:Arial,sans-serif;color:#000;padding:20px;} .inv-container{max-width:850px;margin:auto;border:1px solid #000;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #000;padding:8px;} @media print { .btn{display:none;} }</style></head><body>
+      <div style="text-align:center;margin-bottom:20px;"><button class="btn" onclick="window.print()" style="padding:10px 20px;background:#16a34a;color:#fff;border:none;">Print Invoice</button></div>
+      <div class="inv-container"><h2 style="text-align:center;">TAX INVOICE - ABDUL GAFOOR MOOTHALATHIL</h2>
+      <table><tr><td><b>Buyer:</b> ${b.buyerName.toUpperCase()}<br>${b.buyerAddr}<br>GSTIN: ${b.buyerGstin}</td><td><b>Invoice No:</b> ${b.invNo}<br><b>Date:</b> ${b.bDate}<br><b>Project ID:</b> ${b.pId}</td></tr></table>
+      <table><tr><th>Particulars</th><th>Amount (₹)</th></tr><tr><td>Work: ${b.pName}<br>CGST: ${b.cRate}%<br>SGST: ${b.sRate}%</td><td style="text-align:right;">${b.baseAmt.toFixed(2)}<br>${cgstAmt.toFixed(2)}<br>${sgstAmt.toFixed(2)}</td></tr>
+      <tr><th style="text-align:right;">Total Gross:</th><th style="text-align:right;">${totalGross.toFixed(2)}</th></tr></table></div></body></html>`;
+      var win = window.open('', '_blank'); win.document.write(html); win.document.close();
+    }
+
+    function generateDepartmentBill() {
+      var bill = { pId: document.getElementById('bId').value, pName: "Project", pAgr: "-", buyerName: document.getElementById('bBuyerName').value, buyerGstin: document.getElementById('bBuyerGstin').value, buyerAddr: document.getElementById('bBuyerAddress').value, hsnCode: document.getElementById('bHsnCode').value, baseAmt: parseFloat(document.getElementById('bBaseAmount').value)||0, bDate: document.getElementById('bBillDate').value, bType: document.getElementById('bType').value, cRate: parseFloat(document.getElementById('bCgstRate').value)||0, sRate: parseFloat(document.getElementById('bSgstRate').value)||0 };
+      callAPI("logGeneratedBillInSheet", bill, invNo => { bill.invNo = invNo; generatedBillsLog.push(bill); updateReprintTable(); openInvoiceInNewWindow(bill); document.getElementById('billForm').reset(); });
+    }
+
+    function updateReprintTable() {
+      var tbody = generatedBillsLog.map((b,i) => `<tr><td><b>${b.invNo}</b></td><td>${b.bDate}</td><td>${b.pId}</td><td>${b.buyerName}</td><td>${(b.baseAmt + (b.baseAmt*b.cRate/100)*2).toFixed(2)}</td><td><button onclick="openInvoiceInNewWindow(generatedBillsLog[${i}])">Re-Call</button></td></tr>`).join('');
+      document.getElementById('reprintTableBody').innerHTML = tbody || '<tr><td colspan="6" style="text-align:center;">No Bills</td></tr>';
+    }
+
+    // വിശദവിവരങ്ങൾ കാണിക്കുന്ന പോപ്പ്അപ്പ് ലോജിക്
+    function showClickDetail(type) {
+      currentPopupType = type; document.getElementById('detailPopupBox').style.display = 'block'; filterPopupData();
+    }
+    
+    function filterPopupData() {
+      var head = document.getElementById('detailPopupTableHead'), body = document.getElementById('detailPopupTableBody'), html = '';
+      if(currentPopupType === 'expenses') {
+        head.innerHTML = '<th>Date</th><th>Category</th><th>Amount</th><th>Action</th>';
+        globalTrans.forEach((t,i) => { if(t && t.length > 5 && ["തൊഴിലാളികളുടെ കൂലി", "സബ് കോൺട്രാക്ട്", "വാടക", "മെറ്റീരിയൽ വാങ്ങിയത്"].includes(t[2])) {
+          html += `<tr><td>${t[6]}</td><td>${t[2]}</td><td>${t[5]}</td><td><button onclick="deleteTransactionRow(${i})">Delete</button></td></tr>`;
+        }});
+      } else {
+        head.innerHTML = '<th>Project ID</th><th>Amount Details</th>'; html = '<tr><td colspan="2">Select Expense or View Master Sheet for details</td></tr>';
+      }
+      body.innerHTML = html;
+    }
+    function exportPopupToPrint() { window.print(); }
+  </script>
+</body>
+</html>
